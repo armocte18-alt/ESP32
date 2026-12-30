@@ -1,6 +1,6 @@
 # Eilik Arcade RGB para ESP32
 
-Consola arcade con una carita robot animada, tres juegos táctiles y ocho emociones. El ESP32 crea su propia red Wi-Fi y sirve la página. El iPad o el móvil es la pantalla, y la placa mueve un LED RGB, un buzzer y un botón físico. No necesita internet.
+Consola arcade con un asistente robot que te habla, te pregunta a qué quieres jugar y muestra ocho emociones. Tiene tres juegos táctiles con tres niveles de dificultad. El ESP32 crea su propia red Wi-Fi y sirve la página. El iPad o el móvil es la pantalla, y la placa mueve un LED RGB, un buzzer y un botón físico. No necesita internet.
 
 ![Menú con la carita, los juegos y las emociones](docs/menu.png)
 
@@ -93,13 +93,38 @@ Al arrancar, el LED muestra **rojo, verde y azul** y suena un pitido. Si es así
 2. Abre `http://192.168.4.1` en el navegador. Escribe `http://`, no `https://`.
 3. En el iPad, **Compartir → Añadir a pantalla de inicio** la abre a pantalla completa.
 
-| Juego | Objetivo | Botón físico |
-|---|---|---|
-| Pulso táctil | Recorrer 3 pistas cada vez más estrechas sin salirte | Reinicia |
-| Simón dice | Repetir la secuencia hasta el nivel 5 | Reinicia |
-| Reflejos 30 s | Llegar a 15 puntos tocando rayos y evitando bombas | Superbomba: limpia la celda y suma 2 puntos, 3 usos |
+### El asistente
 
-Tienes 3 vidas, y el LED cambia de verde a naranja y a rojo al perderlas. En el menú, el botón físico recorre las emociones: feliz, emocionado, cariñoso, curioso, dormilón, enojado, sorprendido y a bailar.
+Toca la pantalla para despertarlo. Te saluda, pregunta qué quieres jugar y sugiere una dificultad según cómo te haya ido. Puedes tocar una respuesta, pulsar el **botón físico** para aceptar la opción marcada con el punto rojo, o escribirle:
+
+| Dile | Qué hace |
+|---|---|
+| «Simón difícil», «quiero jugar reflejos en fácil» | Empieza directamente |
+| «algo de memoria», «en normal» | Pregunta lo que falta |
+| «sorpréndeme», «otra vez» | Elige por ti o repite la última partida |
+| «¿cómo se juega Simón?», «mis récords» | Te lo explica o te los dice |
+| «me llamo Ana» | Recuerda tu nombre |
+| «baila», «cuéntame un chiste», «¿qué hora es?» | Charla contigo |
+| «silencio», «habla» | Apaga o enciende la voz |
+
+**Para hablarle**, toca el cuadro de texto y usa el micrófono del teclado del iPad. El navegador no permite que una página `http://`, como la del ESP32, use el micrófono directamente. La voz del robot sale por el iPad, así que revisa que no esté en silencio.
+
+El nombre y los récords se guardan solo en ese navegador.
+
+### Los juegos
+
+| | Fácil | Normal | Difícil |
+|---|---|---|---|
+| **Pulso táctil** | 3 pistas anchas | 4 pistas, 20 s por pista, una bola roja móvil | 5 pistas estrechas, 12 s, dos bolas |
+| **Simón dice** | 5 rondas | 8 rondas, 6 s por toque | 10 rondas rápidas, 3 s por toque, rondas 4 y 8 al revés |
+| **Reflejos 30 s** | 25 puntos, 3 superbombas | 45 puntos, 2 superbombas | 70 puntos, 12 celdas, 1 superbomba |
+
+- **Pulso táctil:** lleva el dedo de INICIO a META sin salirte. Cada estrella suma 50 puntos.
+- **Simón dice:** repite la secuencia. Si fallas, se repite la misma.
+- **Reflejos:** 5 aciertos seguidos duplican los puntos y 10 los triplican. 🌟 vale 5, ⏰ da 3 segundos y 💣 quita una vida.
+- **Botón físico durante la partida:** en Reflejos lanza la superbomba, que recoge todo y elimina las bombas. En los otros dos reinicia.
+
+Tienes 3 vidas, y el LED cambia de verde a naranja y a rojo al perderlas.
 
 **Sin placa:** abre `web/index.html` en un navegador. Funciona en modo demo, con LED, sonido y botón simulados.
 
@@ -113,8 +138,9 @@ Todo está en el `.ino`:
 | Pines | `PIN_ROJO`, `PIN_VERDE`, `PIN_AZUL`, `PIN_BUZZER`, `PIN_BOTON_ARCADE` |
 | Equilibrio de color del LED | `GANANCIA_R`, `GANANCIA_G`, `GANANCIA_B` (0 a 255) |
 | Color y melodía de cada emoción | tabla `EMOCIONES` |
+| Dificultad de cada juego | tablas `NIVEL_LAB`, `NIVEL_SIMON` y `NIVEL_REF` de la página |
 
-La página está en `web/index.html` y también copiada dentro del `.ino`. Si la cambias, actualiza las dos.
+La página está en `web/index.html` y también copiada dentro del `.ino`. Cambia `web/index.html` y ejecuta `python web/incluir.py` para pasarla al `.ino`.
 
 ## Problemas frecuentes
 
@@ -127,13 +153,14 @@ La página está en `web/index.html` y también copiada dentro del `.ino`. Si la
 | Los colores se ven muy rojos | Usa 100 Ω en verde y azul, o baja `GANANCIA_R` a 140 |
 | El buzzer no suena | Comprueba que sea pasivo y el orden de patas del transistor |
 | La página no abre | Confirma que sigues en la red del ESP32 y usa `http://192.168.4.1` |
+| El robot no habla | Toca la pantalla una vez, revisa que ponga «Voz: sí» y sube el volumen del iPad |
 | Pone «Reconectando…» | Acércate a la placa; se recupera sola |
 
 ## Estado de las pruebas
 
 - El programa compila para NodeMCU-32S con el núcleo ESP32 2.0.17.
-- Los tres juegos y las emociones pasan pruebas automáticas con un ESP32 simulado.
-- **Falta confirmarlo en una placa y un iPad reales.**
+- Los juegos, el asistente y las emociones pasan pruebas automáticas con un ESP32 simulado.
+- **Falta confirmarlo en una placa y un iPad reales**, incluida la voz.
 
 Para repetir las pruebas hacen falta Node.js y Playwright:
 
