@@ -1,6 +1,6 @@
 # Eilik Arcade RGB para ESP32
 
-Consola arcade con un asistente robot que te habla, te pregunta a qué quieres jugar y muestra ocho emociones. Tiene tres juegos táctiles con tres niveles de dificultad. El ESP32 crea su propia red Wi-Fi y sirve la página. El iPad o el móvil es la pantalla, y la placa mueve un LED RGB, un buzzer y un botón físico. No necesita internet.
+Consola arcade con Jarvis, un asistente robot que habla con voz de mayordomo, pregunta a qué quieres jugar y tiene 49 expresiones. Tiene cuatro juegos táctiles con tres niveles de dificultad. El ESP32 crea su propia red Wi-Fi y sirve la página. El iPad o el móvil es la pantalla, y la placa mueve un LED RGB, un buzzer y un botón físico. No necesita internet.
 
 ![Menú con la carita, los juegos y las emociones](docs/menu.png)
 
@@ -105,9 +105,15 @@ Toca la pantalla para despertarlo. Te saluda, pregunta qué quieres jugar y sugi
 | «¿cómo se juega Simón?», «mis récords» | Te lo explica o te los dice |
 | «me llamo Ana» | Recuerda tu nombre |
 | «baila», «cuéntame un chiste», «¿qué hora es?» | Charla contigo |
+| «pon cara de mareado» | Muestra cualquiera de las 49 expresiones |
+| «cambia de voz» | Prueba otra voz del aparato |
 | «silencio», «habla» | Apaga o enciende la voz |
 
 **Para hablarle**, toca el cuadro de texto y usa el micrófono del teclado del iPad. El navegador no permite que una página `http://`, como la del ESP32, use el micrófono directamente. La voz del robot sale por el iPad, así que revisa que no esté en silencio.
+
+**La voz** es una de las que ya tiene instaladas el iPad: Jarvis elige una masculina en español y la baja de tono. Para que suene más natural, descarga una mejorada en **Ajustes → Accesibilidad → Contenido leído → Voces → Español**, si tu iPad la ofrece, y pulsa **Cambiar voz**.
+
+**Las expresiones** se combinan con ojos y bocas en la tabla `CATALOGO` de la página. En los juegos aparece una al azar de cada emoción, y el LED y el buzzer acompañan a ocho emociones principales.
 
 El nombre y los récords se guardan solo en ese navegador.
 
@@ -118,11 +124,13 @@ El nombre y los récords se guardan solo en ese navegador.
 | **Pulso táctil** | 3 pistas anchas | 4 pistas, 20 s por pista, una bola roja móvil | 5 pistas estrechas, 12 s, dos bolas |
 | **Simón dice** | 5 rondas | 8 rondas, 6 s por toque | 10 rondas rápidas, 3 s por toque, rondas 4 y 8 al revés |
 | **Reflejos 30 s** | 25 puntos, 3 superbombas | 45 puntos, 2 superbombas | 70 puntos, 12 celdas, 1 superbomba |
+| **Ping-pong** | 3 goles, 3 turbos | 4 goles, 2 turbos | 5 goles, robot rápido, 1 turbo |
 
 - **Pulso táctil:** lleva el dedo de INICIO a META sin salirte. Cada estrella suma 50 puntos.
 - **Simón dice:** repite la secuencia. Si fallas, se repite la misma.
 - **Reflejos:** 5 aciertos seguidos duplican los puntos y 10 los triplican. 🌟 vale 5, ⏰ da 3 segundos y 💣 quita una vida.
-- **Botón físico durante la partida:** en Reflejos lanza la superbomba, que recoge todo y elimina las bombas. En los otros dos reinicia.
+- **Ping-pong:** juegas contra el robot. Desliza el dedo arriba y abajo para mover la paleta azul. Si golpeas con el borde, la pelota sale más inclinada.
+- **Botón físico durante la partida:** en Reflejos lanza la superbomba, que recoge todo y elimina las bombas. En Ping-pong carga un golpe turbo. En los otros dos reinicia.
 
 Tienes 3 vidas, y el LED cambia de verde a naranja y a rojo al perderlas.
 
@@ -138,7 +146,7 @@ Todo está en el `.ino`:
 | Pines | `PIN_ROJO`, `PIN_VERDE`, `PIN_AZUL`, `PIN_BUZZER`, `PIN_BOTON_ARCADE` |
 | Equilibrio de color del LED | `GANANCIA_R`, `GANANCIA_G`, `GANANCIA_B` (0 a 255) |
 | Color y melodía de cada emoción | tabla `EMOCIONES` |
-| Dificultad de cada juego | tablas `NIVEL_LAB`, `NIVEL_SIMON` y `NIVEL_REF` de la página |
+| Dificultad de cada juego | tablas `NIVEL_LAB`, `NIVEL_SIMON`, `NIVEL_REF` y `NIVEL_PONG` de la página |
 
 La página está en `web/index.html` y también copiada dentro del `.ino`. Cambia `web/index.html` y ejecuta `python web/incluir.py` para pasarla al `.ino`.
 
@@ -176,7 +184,11 @@ npx playwright install chromium
 node pruebas/prueba_web.js capturas
 ```
 
-La última orden guarda las imágenes en la carpeta `capturas`.
+```bash
+node pruebas/equilibrio_pong.js
+```
+
+`equilibrio_pong.js` mide cuánto se gana al ping-pong en cada dificultad y no necesita Playwright. `prueba_web.js` guarda las imágenes en la carpeta `capturas`.
 
 ---
 

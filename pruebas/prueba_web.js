@@ -1,5 +1,5 @@
 // Finge un ESP32 (HTTP + WebSocket) y juega de verdad en Chromium táctil.
-// Uso: node prueba_web.js CARPETA_FOTOS [1|2|3|4]   (sin número: todo)
+// Uso: node prueba_web.js CARPETA_FOTOS [1|2|3|4|5]   (sin número: todo)
 const http = require('http'), crypto = require('crypto'), fs = require('fs'), path = require('path'), os = require('os');
 const { chromium } = require('playwright');
 const html = fs.readFileSync(path.join(__dirname, '../web/index.html'));
@@ -35,7 +35,7 @@ const esperar = ms => new Promise(r => setTimeout(r, ms));
   const simon = n => log.filter(x => x.startsWith('simon')).slice(-n).map(x => +x.split(' ')[1]);
   ok(log[0] === 'menu' && /despertarme/.test(await dice()), 'arranca dormido y conectado'); await foto('dormido');
   await p.locator('#opciones .btn').first().tap(); await esperar(150);
-  ok(/Qué quieres jugar/.test(await dice()) && voz.length > 0, 'al tocarlo saluda y pregunta: ' + await dice()); await esperar(300); await foto('menu');
+  ok(/Qué desea jugar/.test(await dice()) && voz.length > 0, 'al tocarlo saluda y pregunta: ' + await dice()); await esperar(300); await foto('menu');
 
   if (parte(1)) {
     // ---- Pulso táctil
@@ -99,8 +99,8 @@ const esperar = ms => new Promise(r => setTimeout(r, ms));
   if (parte(4)) {
     // ---- Conversación
     const prueba = async (t, r, vista) => { await menu(); await orden(t); const d = await dice(), v = await activa(); ok(r.test(d) && (!vista || v === vista), `«${t}» → ${vista || d}`); };
-    await prueba('Me llamo José', /José/); await prueba('¿Cómo se juega Simón?', /secuencia/); await prueba('quiero jugar', /Qué quieres jugar/);
-    await prueba('cuéntame un chiste', /\?.+/); await prueba('mis récords', /Reflejos/); await prueba('asdfgh', /No te entendí/); await prueba('¡BAILA!', /bailar/);
+    await prueba('Me llamo José', /José/); await prueba('¿Cómo se juega Simón?', /secuencia/); await prueba('quiero jugar', /Qué desea jugar/);
+    await prueba('cuéntame un chiste', /\?.+/); await prueba('mis récords', /Reflejos/); await prueba('asdfgh', /no le he entendido/); await prueba('¡BAILA!', /baile/);
     await prueba('algo de memoria', /dificultad/); await orden('difícil'); ok(await activa() === 'vSIMON', 'pregunta dificultad y la entiende después');
     await prueba('en normal', /Qué juego/); await orden('reflejos'); ok(await activa() === 'vREFLEJOS', 'también al revés: primero dificultad y luego juego');
     await prueba('sorpréndeme', /./); ok(await activa() !== 'vMENU', 'elige por ti');
@@ -109,15 +109,48 @@ const esperar = ms => new Promise(r => setTimeout(r, ms));
     await p.reload(); await esperar(400); await p.locator('#dice').tap(); await esperar(100); ok(/José/.test(await dice()), 'recuerda tu nombre: ' + await dice());
     log = []; const chips = p.locator('#emociones button'); for (let i = 0; i < 8; i++) { await chips.nth(i).tap(); await esperar(120); }
     ok(log.filter(x => x.startsWith('emo')).length === 8, 'las 8 emociones llegan al ESP32');
+    await prueba('pon cara de mareado', /mareado/); await prueba('Jarvis', /a su servicio/); await prueba('estoy aburrido', /aburrido/);
+    // voces como las de un iPad: debe preferir la masculina en español, hablar grave y poder cambiarla
+    await p.evaluate(() => { window.dicho = []; window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+      const v = [['Samantha', 'en-US'], ['Paulina', 'es-MX'], ['Mónica', 'es-ES'], ['Jorge', 'es-ES'], ['Eddy (Español (México))', 'es-MX']].map(([name, lang]) => ({ name, lang, voiceURI: name }));
+      speechSynthesis.getVoices = () => [...v]; speechSynthesis.speak = u => window.dicho.push([u.voice && u.voice.name, u.pitch, u.text]); });
+    await p.evaluate(() => document.querySelector('#btnVoz').getAttribute('aria-pressed') === 'false' && document.querySelector('#btnVoz').click());
+    await prueba('hola Jarvis', /a su servicio/); let u = await p.evaluate(() => window.dicho.at(-1)); ok(/Eddy/.test(u[0]) && u[1] < 1, 'elige voz masculina grave: ' + u.slice(0, 2));
+    await prueba('cambia de voz', /Jorge/); u = await p.evaluate(() => window.dicho.at(-1)); ok(u[0] === 'Jorge', 'y puede cambiarla');
+    await menu(); await p.locator('#btnTodas').tap(); const nCaras = await chips.count(); log = [];
+    for (let i = 0; i < nCaras; i++) await chips.nth(i).evaluate(e => e.click());
+    await esperar(200); const emos = log.filter(x => x.startsWith('emo')); ok(nCaras >= 45 && emos.length === nCaras && emos.every(x => /^emo [0-7]$/.test(x)), nCaras + ' expresiones, todas con luz y sonido válidos');
+    await p.locator('#emociones').screenshot({ path: out + '/caras.png' }); await p.locator('#btnTodas').tap();
     await orden('<img src=x onerror=alert(1)>'); await orden('me llamo <b>x</b>'); ok(!await p.locator('#dice *').count(), 'lo escrito nunca se interpreta como HTML');
     // ---- Reconexión y tamaños
     log = []; socks.forEach(s => s.destroy()); await esperar(3500); ok(await p.locator('#estado').textContent() === 'Conectado' && log.includes('menu'), 'se reconecta sola');
     for (const [n, w, h] of [['movil', 390, 844], ['ipad', 1180, 820], ['ipad_vertical', 820, 1180], ['movil_h', 844, 390], ['estrecho', 320, 568]]) {
       await p.setViewportSize({ width: w, height: h });
-      for (const j of ['MENU', 'LABERINTO', 'SIMON', 'REFLEJOS']) { await menu(); if (j !== 'MENU') await orden({ LABERINTO: 'pulso dificil', SIMON: 'simon dificil', REFLEJOS: 'reflejos dificil' }[j]);
+      for (const j of ['MENU', 'LABERINTO', 'SIMON', 'REFLEJOS', 'PONG']) { await menu(); if (j !== 'MENU') await orden({ LABERINTO: 'pulso dificil', SIMON: 'simon dificil', REFLEJOS: 'reflejos dificil', PONG: 'pong dificil' }[j]);
         const s = await p.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]); if (s[0] > 0) ok(false, `${n}/${j} desborda ${s[0]}px`);
         if (n.startsWith('ipad') && s[1] > 0) ok(false, `${n}/${j} no cabe por ${s[1]}px`); await esperar(150); if (n !== 'estrecho') await foto(n + '_' + j); }
     }
+  }
+  if (parte(5)) {
+    // ---- Ping-pong: partidos completos con reloj acelerado
+    const partido = async (nivel, juega) => {
+      const x = await b.newContext({ viewport: { width: 900, height: 820 } }), q = await x.newPage(); q.on('pageerror', e => errores.push(e.message));
+      await q.clock.install(); await q.goto('file://' + path.join(__dirname, '../web/index.html')); await q.clock.runFor(200);
+      await q.locator('#opciones .btn').first().click(); await q.locator('#orden').fill('ping pong ' + nivel); await q.locator('#orden').press('Enter');
+      // ve la pelota en los píxeles, mueve el dedo a 420 px/s y se equivoca hasta 30 px
+      await q.evaluate(juega => { const m = document.querySelector('#mesa'); let y = 150, e = 0, antes = 0;
+        setInterval(() => { if (!juega || !m.width) return; const d = m.getContext('2d').getImageData(0, 0, m.width, m.height).data; let sx = 0, sy = 0, n = 0;
+          for (let j = 0; j < m.height; j += 4) for (let i = 0; i < m.width; i += 4) { const k = (j * m.width + i) * 4; if (d[k] > 235 && d[k + 1] > 140 && d[k + 2] < 70) { sx += i; sy += j; n++; } }
+          if (!n) return; const X = sx / n * 640 / m.width, Y = sy / n * 640 / m.width; if (X > antes && antes) e = Math.random() * 60 - 30; antes = X;
+          y += Math.max(-21, Math.min(21, Y + e - y)); const r = m.getBoundingClientRect();
+          m.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, cancelable: true, clientX: r.left + 40, clientY: r.top + y * r.height / 300 })); }, 50); }, juega);
+      let t = 0; while (t < 240 && await q.locator('#jarvis').isHidden()) { await q.clock.runFor(3000); t += 3; if (t === 9 && juega) await q.screenshot({ path: `${out}/pong_${nivel}.png` }); }
+      const r = { gana: /ganaste el partido/.test(await q.locator('#vPONG .msg').textContent()), t, dice: await q.locator('#dice').textContent() }; await x.close(); return r;
+    };
+    const r = await Promise.all([partido('facil', true), partido('facil', true), partido('normal', true)]);
+    ok(r.every(x => x.t < 240), 'los partidos terminan, en ' + r.map(x => x.t) + ' s'); ok(r[0].gana || r[1].gana, 'fácil se puede ganar: ' + (r.find(x => x.gana) || r[0]).dice);
+    await jugar('quiero jugar contra ti en normal'); ok(await activa() === 'vPONG', 'entiende «contra ti»'); boton(); await esperar(200); ok(/1 turbo\./.test(await msg()), 'el botón carga el turbo: ' + await msg());
+    await menu(); log = []; await esperar(2500); ok(!log.length, 'al salir se detiene');
   }
   ok(!errores.length, 'sin errores de JavaScript ' + errores);
   await b.close(); srv.close(); socks.forEach(s => s.destroy()); process.exit(fallos ? 1 : 0);

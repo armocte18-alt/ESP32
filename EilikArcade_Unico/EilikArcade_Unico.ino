@@ -19,7 +19,7 @@ const char PAGINA_HTML[] PROGMEM = R"rawliteral(<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eilik Arcade RGB</title>
-<meta name="claude:search" content="Consola arcade táctil con un asistente robot animado que habla, pregunta a qué quieres jugar y entiende órdenes escritas. Tres minijuegos con tres dificultades: seguir una pista con el dedo, repetir secuencias de colores (Simón dice) y reflejos contra reloj. Funciona conectada a un ESP32 con LED RGB, zumbador y botón, o sola en modo demo con LED y botón simulados.">
+<meta name="claude:search" content="Consola arcade táctil con un asistente robot animado que habla con voz de mayordomo, tiene casi cincuenta expresiones, pregunta a qué quieres jugar y entiende órdenes escritas. Cuatro minijuegos con tres dificultades: seguir una pista con el dedo, repetir secuencias de colores (Simón dice), reflejos contra reloj y ping-pong contra el robot. Funciona conectada a un ESP32 con LED RGB, zumbador y botón, o sola en modo demo con LED y botón simulados.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -58,15 +58,15 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .barra{height:8px;max-width:600px;margin:0 auto 12px;border-radius:4px;background:#17233a;overflow:hidden}
 .barra i{display:block;height:100%;background:var(--cian);transform-origin:left;transform:scaleX(0)}
 .barra.poco i{background:#ef4444}
-.menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.menu button{padding:20px 12px;background:#0f1a2e;border:2px solid var(--linea);border-radius:20px;transition:transform .1s}
+.menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.menu button{display:grid;align-content:start;justify-items:center;padding:20px 12px;background:#0f1a2e;border:2px solid var(--linea);border-radius:20px;transition:transform .1s}
 .menu button:active{transform:scale(.96);border-color:var(--cian)}
 .menu svg{width:52px;height:52px;fill:none;stroke:var(--cian);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .menu b{display:block;margin:8px 0 4px;font-size:19px}
 .menu span{font-size:15px;color:var(--suave)}
 .menu em{display:block;margin-top:6px;font-style:normal;font-size:14px;color:#fbbf24}
 .menu button.elegido{border-color:var(--cian)}
-h2{margin:18px 0 10px;font-size:18px}
+.titulo{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:14px 0 10px}h2{margin:0;font-size:18px}
 .emociones{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
 .emociones button{padding:0 0 7px;background:#0f1a2e;border:2px solid var(--linea);border-radius:14px;overflow:hidden;font-size:13px;font-weight:600}
 .emociones button[aria-pressed=true]{border-color:var(--cian)}
@@ -92,7 +92,7 @@ canvas{display:block;width:100%;max-width:min(680px,calc((100dvh - 350px)*2.133)
   .visor{grid-template-columns:1fr auto;padding:10px 12px}
   #cara{grid-column:1/-1;grid-row:1;max-width:250px;margin:auto}
   .menu{grid-template-columns:1fr;gap:10px}
-  .menu button{padding:12px 14px;display:grid;grid-template-columns:52px 1fr;column-gap:14px;text-align:left}
+  .menu button{padding:12px 14px;display:grid;grid-template-columns:52px 1fr;column-gap:14px;justify-items:start;text-align:left}
   .emociones{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
   .emociones button{font-size:min(13px,3.1vw);letter-spacing:-.02em}
   .menu svg{grid-row:span 3}.menu b{margin:0}.menu em{grid-column:2}.mandos{grid-auto-flow:column}#dice{font-size:19px}
@@ -118,13 +118,15 @@ canvas{display:block;width:100%;max-width:min(680px,calc((100dvh - 350px)*2.133)
       <button data-juego="LABERINTO"><svg viewBox="0 0 48 48"><path d="M5 30C14 4 24 46 32 24S42 18 43 18"/><circle cx="5" cy="30" r="2"/></svg><b>Pulso táctil</b><span>Sigue la pista, junta estrellas y esquiva.</span><em></em></button>
       <button data-juego="SIMON"><svg viewBox="0 0 48 48"><rect x="5" y="5" width="16" height="16" rx="4"/><rect x="27" y="5" width="16" height="16" rx="4"/><rect x="5" y="27" width="16" height="16" rx="4"/><rect x="27" y="27" width="16" height="16" rx="4"/></svg><b>Simón dice</b><span>Memoriza los colores. El LED te ayuda.</span><em></em></button>
       <button data-juego="REFLEJOS"><svg viewBox="0 0 48 48"><path d="M27 4 10 27h13l-3 17 18-24H25z"/></svg><b>Reflejos 30 s</b><span>Caza rayos, haz combos y evita bombas.</span><em></em></button>
+      <button data-juego="PONG"><svg viewBox="0 0 48 48"><path d="M7 12v16M41 20v16"/><circle cx="25" cy="22" r="4"/><path d="M12 33l6-5" stroke-dasharray="1 7"/></svg><b>Ping-pong</b><span>Gáname un partido. El botón da un golpe turbo.</span><em></em></button>
     </div>
-    <h2>Mis emociones</h2>
+    <div class="titulo"><h2>Mis emociones</h2><button class="btn" id="btnTodas"></button><button class="btn" id="btnOtraVoz">Cambiar voz</button></div>
     <div class="emociones" id="emociones"></div>
   </section>
   <section id="vLABERINTO" class="vista"><div class="barra"><i></i></div><canvas id="pista"></canvas><div class="msg" aria-live="polite"></div><button class="btn fuerte" data-reiniciar>Reiniciar</button></section>
   <section id="vSIMON" class="vista"><div class="barra"><i></i></div><div class="simon" id="pads"></div><div class="msg" aria-live="polite"></div><button class="btn fuerte" data-reiniciar>Reiniciar</button></section>
   <section id="vREFLEJOS" class="vista"><div class="barra"><i></i></div><div class="reflejos" id="celdas"></div><div class="msg"></div><button class="btn fuerte" data-reiniciar>Reiniciar</button></section>
+  <section id="vPONG" class="vista"><canvas id="mesa"></canvas><div class="msg"></div><button class="btn fuerte" data-reiniciar>Reiniciar</button></section>
   </main>
 
   <div class="demo"><span>Modo demo, sin ESP32</span><span id="led" role="img" aria-label="LED RGB simulado"></span><button id="boton" aria-label="Botón arcade simulado"></button><span>Botón físico (o barra espaciadora)</span></div>
@@ -206,26 +208,52 @@ if (demo) addEventListener('pointerdown', () => {
 
 // ============ CARITA: cada expresión es un objetivo y los rasgos viajan hacia él ============
 // ojos: forma de cada ojo | rx, ry, cy: tamaño del ojo redondo | lid: párpado | ang: + enfado, - tristeza
-// linea: boca de 5 puntos | boca: linea, sonrisa u o | extra: adorno que flota junto a la cara
-const GATO = [142,98, 151,110, 160,98, 169,110, 178,98], RECTA = [148,102, 154,102, 160,102, 166,102, 172,102];
-const BASE = { ojos:['redondo','redondo'], rx:44, ry:48, cy:56, lid:0, ang:0, pupila:0, brillo:.85, color:[56,232,255], boca:'linea', linea:GATO, extra:'' };
-const CARAS = {
-  NEUTRAL:     {},
-  CONCENTRADO: { ry:40, lid:14, ang:12, linea:RECTA },
-  TRISTE:      { rx:42, ry:42, cy:62, lid:26, ang:-16, brillo:.35, color:[96,165,250], linea:[142,120, 151,106, 160,106, 169,106, 178,120] },
-  FELIZ:       { ojos:['arco','arco'], color:[74,240,190] },
-  EMOCIONADO:  { ojos:['apretado','apretado'], color:[255,214,70], boca:'sonrisa' },
-  CARINOSO:    { ojos:['corazon','corazon'], color:[255,105,160], extra:'corazones' },
-  CURIOSO:     { pupila:1, linea:[146,100, 153,107, 160,107, 167,107, 174,100] },
-  DORMIDO:     { ojos:['cerrado','cerrado'], color:[125,150,255], linea:[150,102, 155,108, 160,106, 165,104, 172,98], extra:'zeta' },
-  ENOJADO:     { ry:42, lid:26, ang:20, brillo:0, color:[255,80,80], linea:[144,112, 152,102, 160,102, 168,102, 176,112], extra:'vena' },
-  SORPRENDIDO: { rx:36, ry:52, color:[255,190,90], boca:'o' },
-  BAILA:       { ojos:['arco','redondo'], color:[200,130,255], boca:'sonrisa', extra:'notas' }
-};
-for (const k in CARAS) CARAS[k] = { ...BASE, ...CARAS[k] };
-const TRAZOS = { arco:'M-33 16Q0 -44 33 16', cerrado:'M-33 -4Q0 30 33 -4', apretado:'M-24 -26L24 0L-24 26' };
+// linea: boca de 5 puntos | boca: 'linea' o una de BOCAS | extra: adorno que flota junto a la cara
+const GATO = [142,98, 151,110, 160,98, 169,110, 178,98], RECTA = [146,104, 153,104, 160,104, 167,104, 174,104];
+const RISA = [142,98, 150,110, 160,110, 170,110, 178,98], PENA = [142,114, 150,101, 160,101, 170,101, 178,114];
+const ONDA = [140,106, 150,94, 160,106, 170,118, 180,106], LADO = [146,108, 156,111, 162,108, 170,104, 176,97], PICO = [150,110, 155,104, 160,98, 165,104, 170,110];
+const BASE = { ojos:['redondo','redondo'], rx:36, ry:46, cy:56, lid:0, ang:0, pupila:0, brillo:0, color:[94,234,226], boca:'linea', linea:GATO, extra:'' };
+const dos = f => ({ ojos:[f, f] }), LACIO = { ry:40, lid:42 }, FURIA = { ry:42, lid:28, ang:20 }, PICARO = { ry:40, lid:34, ang:10 }, APENADO = { ry:42, lid:26, ang:-18 };
+// [nombre, grupo, rasgos]. El primero de cada grupo es su cara principal; en los juegos sale una al azar del grupo.
+const CATALOGO = [
+  ['Tranquilo', 'NEUTRAL', {}],
+  ['Concentrado', 'CONCENTRADO', { ry:40, lid:14, ang:12, linea:RECTA }],
+  ['Decidido', 'CONCENTRADO', { ry:38, lid:22, ang:9, linea:LADO }],
+  ['Feliz', 'FELIZ', dos('arco')], ['Risueño', 'FELIZ', { ...dos('arco'), boca:'sonrisa' }], ['Satisfecho', 'FELIZ', { ...dos('arco'), linea:RISA }],
+  ['Sonriente', 'FELIZ', { boca:'sonrisa' }], ['Guiño', 'FELIZ', { ojos:['arco','redondo'], linea:RISA }], ['Dientes', 'FELIZ', { ...dos('arco'), boca:'dientes' }],
+  ['Travieso', 'FELIZ', { ojos:['redondo','arco'], boca:'lengua' }], ['Coqueto', 'FELIZ', { ...dos('arco'), boca:'uve' }],
+  ['Emocionado', 'EMOCIONADO', { ...dos('apretado'), boca:'sonrisa' }], ['Carcajada', 'EMOCIONADO', { ...dos('apretado'), boca:'grande' }], ['Eufórico', 'EMOCIONADO', { ...dos('arco'), boca:'grande' }],
+  ['Orgulloso', 'EMOCIONADO', { ...dos('apretado'), boca:'dientes' }], ['Victoria', 'EMOCIONADO', { ...dos('apretado'), linea:GATO }],
+  ['Cariñoso', 'CARINOSO', { ...dos('corazon'), extra:'corazones' }], ['Beso', 'CARINOSO', { ojos:['arco','redondo'], boca:'beso', extra:'corazones' }],
+  ['Enamorado', 'CARINOSO', { ...dos('corazon'), boca:'sonrisa', extra:'corazones' }], ['Tierno', 'CARINOSO', { ry:50, pupila:1.1, brillo:.9, linea:GATO }],
+  ['Curioso', 'CURIOSO', { rx:42, pupila:1, brillo:.85, linea:RISA }], ['Pensativo', 'CURIOSO', { ...LACIO, linea:LADO }], ['Dudoso', 'CURIOSO', { ojos:['redondo','raya'], linea:ONDA }],
+  ['Atento', 'CURIOSO', { rx:40, pupila:1.35, linea:RECTA }], ['Silbando', 'CURIOSO', { ...LACIO, boca:'beso', extra:'notas' }],
+  ['Dormilón', 'DORMIDO', { ...dos('cerrado'), linea:LADO, extra:'zeta' }], ['Roncando', 'DORMIDO', { ...dos('raya'), boca:'o', extra:'zeta' }], ['Relajado', 'DORMIDO', { ...dos('cerrado'), linea:RISA }],
+  ['Enojado', 'ENOJADO', { ...FURIA, linea:PICO, extra:'vena' }], ['Furioso', 'ENOJADO', { ...FURIA, boca:'dientes', extra:'vena' }], ['Gritando', 'ENOJADO', { ...FURIA, boca:'grito', extra:'vena' }],
+  ['Malvado', 'ENOJADO', { ...PICARO, boca:'dientes' }], ['Pícaro', 'ENOJADO', { ...PICARO, linea:GATO }], ['Gruñón', 'ENOJADO', { ...dos('ceno'), linea:PENA }], ['Desconfiado', 'ENOJADO', { ...LACIO, ang:6, linea:RECTA }],
+  ['Sorprendido', 'SORPRENDIDO', { rx:33, ry:52, boca:'o' }], ['Asustado', 'SORPRENDIDO', { rx:40, pupila:1.35, boca:'grito' }], ['Mareado', 'SORPRENDIDO', { ...dos('mareo'), linea:ONDA }],
+  ['Noqueado', 'SORPRENDIDO', { ...dos('equis'), boca:'lengua' }], ['Boquiabierto', 'SORPRENDIDO', { rx:33, ry:50, boca:'grande' }], ['Nervioso', 'SORPRENDIDO', { boca:'dientes' }],
+  ['A bailar', 'BAILA', { ojos:['arco','redondo'], boca:'sonrisa', extra:'notas' }], ['Cantando', 'BAILA', { ...dos('arco'), boca:'o', extra:'notas' }],
+  ['Triste', 'TRISTE', { ...APENADO, linea:PENA }], ['Llorando', 'TRISTE', { ...dos('llanto'), boca:'grito', extra:'lagrimas' }], ['Sollozo', 'TRISTE', { ...APENADO, linea:ONDA, extra:'lagrimas' }],
+  ['Frustrado', 'TRISTE', { ...LACIO, linea:PENA }], ['Aburrido', 'TRISTE', { ...LACIO, boca:'barra' }], ['Resignado', 'TRISTE', { ...dos('raya'), linea:RECTA }]
+];
+const CARAS = {}, GRUPOS = {};
+for (const [n, g, r] of CATALOGO) { CARAS[n] = { ...BASE, ...r }; (GRUPOS[g] = GRUPOS[g] || []).push(n); }
+const TRAZOS = { arco:'M-33 14Q0 -40 33 14', cerrado:'M-33 -4Q0 30 33 -4', apretado:'M-24 -24L24 0L-24 24', raya:'M-32 0H32', ceno:'M-30 -14L28 10',
+  equis:'M-22 -22L22 22M22 -22L-22 22', llanto:'M-32 -20H32M0 -18V28', mareo:'M2 0C2 -7 -10 -7 -10 2C-10 15 12 15 14 0C15 -20 -18 -24 -24 -2C-28 24 4 34 20 24' };
 const CORAZON = 'M0 38C-66 -6 -42 -46 -16 -40Q-4 -37 0 -24Q4 -37 16 -40C42 -46 66 -6 0 38Z';
-const OJOS = [85, 235], NEGRO = '#02040a';
+const lleno = d => `<path d="${d}" fill="currentColor"/>`, hueco = d => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+const BOCAS = {
+  sonrisa: lleno('M134 99Q160 95 186 99Q186 134 160 134Q134 134 134 99Z'),
+  grande: lleno('M122 97Q160 90 198 97Q196 144 160 144Q124 144 122 97Z'),
+  grito: lleno('M130 134Q128 102 160 102Q192 102 190 134Q160 124 130 134Z'),
+  barra: lleno('M138 102H182Q192 102 192 113T182 124H138Q128 124 128 113T138 102Z'),
+  uve: lleno('M146 100Q160 97 174 100L163 120Q160 124 157 120Z'),
+  lengua: hueco('M138 102H182') + lleno('M154 104H174V118Q174 128 164 128T154 118Z'),
+  dientes: lleno('M136 98H184Q194 98 193 110Q191 130 176 130H144Q129 130 127 110Q126 98 136 98Z') + '<path d="M128 114H192M144 98V130M160 98V130M176 98V130" stroke="#02040a" stroke-width="3.5"/>',
+  beso: hueco('M154 96Q170 96 166 104Q164 108 157 108Q168 108 168 115Q167 122 154 121')
+};
+const FORMAS = ['redondo', 'corazon', ...Object.keys(TRAZOS)], OJOS = [85, 235], NEGRO = '#02040a';
 const put = (el, o) => { for (const k in o) el.setAttribute(k, o[k]); };
 
 function crearCara(svg) {
@@ -238,14 +266,15 @@ function crearCara(svg) {
       Object.entries(TRAZOS).map(([k, d]) => `<g data-n="${k}${i}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke-width="24" stroke-opacity=".17"/><path d="${d}" stroke-width="12"/></g>`).join('') +
       `<g data-n="corazon${i}" fill="currentColor"><path d="${CORAZON}" stroke="currentColor" stroke-width="12" stroke-opacity=".2"/></g>`).join('') + `</g>
     <path data-n="linea" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path data-n="sonrisa" fill="#fb7185" d="M131 100Q160 94 189 100Q187 138 160 138Q133 138 131 100Z"/>
-    <ellipse data-n="o" cx="160" cy="116" rx="11" ry="14" fill="none" stroke="currentColor" stroke-width="5.5"/></g>` +
+` + Object.entries(BOCAS).map(([k, d]) => `<g data-n="${k}">${d}</g>`).join('') + `
+    <ellipse data-n="o" cx="160" cy="114" rx="14" ry="15" fill="currentColor"/></g>` +
     tres('corazones', [[-4, 26], [324, 40], [160, 20]], `<path d="${CORAZON}" fill="currentColor" transform="scale(.24)"/>`) +
     tres('zeta', [[292, 44], [308, 24], [324, 4]], '<path d="M-6 -7H6L-6 7H6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>') +
     tres('notas', [[2, 34], [318, 26], [312, 96]], nota) +
+    tres('lagrimas', [[62, 104], [258, 104]], '<path d="M0 -11Q9 2 0 9Q-9 2 0 -11Z" fill="currentColor"/>') +
     tres('vena', [[308, 18]], '<path d="M-14 -5Q-5 -5 -5 -14M5 -14Q5 -5 14 -5M14 5Q5 5 5 14M-5 14Q-5 5 -14 5" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>');
   const F = {}; svg.querySelectorAll('[data-n]').forEach(e => F[e.dataset.n] = e);
-  const v = JSON.parse(JSON.stringify(CARAS.NEUTRAL)), peso = {};
+  const v = JSON.parse(JSON.stringify(BASE)), peso = {};
   // k: cuánto se acerca al objetivo (1 = de golpe, para las miniaturas)
   return function pintar(nombre, t, k, abierto, mx, my, cuerpo, habla) {
     const o = CARAS[nombre];
@@ -262,9 +291,9 @@ function crearCara(svg) {
     put(F.ojos, { transform: `translate(${mx.toFixed(2)} ${my.toFixed(2)})` });
     OJOS.forEach((cx, i) => {
       const s = i ? -1 : 1, ry = v.ry * abierto, alto = -v.ry, dy = v.cy.toFixed(1);
-      for (const f of ['redondo', 'arco', 'cerrado', 'apretado', 'corazon']) {
+      for (const f of FORMAS) {
         const late = f === 'corazon' && !calmado ? `scale(${(1 + .07 * Math.sin(t / 150)).toFixed(3)})` : '';
-        pieza(f + i, o.ojos[i] === f, cx, dy, f === 'apretado' && i ? 'scale(-1 1)' : late);
+        pieza(f + i, o.ojos[i] === f, cx, dy, (f === 'apretado' || f === 'ceno') && i ? 'scale(-1 1)' : late);
       }
       put(F['h' + i], { rx: v.rx, ry }); put(F['o' + i], { rx: v.rx, ry });
       put(F['n' + i], { cx: mx * 1.1, cy: my * 1.1, rx: 21 * v.pupila, ry: 25 * v.pupila * abierto });
@@ -275,12 +304,12 @@ function crearCara(svg) {
     const b = v.linea.map(n => n.toFixed(1));
     put(F.linea, { d: `M${b[0]} ${b[1]}Q${b[2]} ${b[3]} ${b[4]} ${b[5]}Q${b[6]} ${b[7]} ${b[8]} ${b[9]}` });
     const boca = habla && o.boca === 'linea' ? 'o' : o.boca;
-    put(F.o, { ry: habla ? (3 + 10 * Math.abs(Math.sin(t / 95) * Math.sin(t / 230 + 1))).toFixed(1) : 14 });
-    for (const m of ['linea', 'sonrisa', 'o']) {
+    put(F.o, { ry: habla ? (3 + 12 * Math.abs(Math.sin(t / 95) * Math.sin(t / 230 + 1))).toFixed(1) : 15 });
+    for (const m of ['linea', 'o', ...Object.keys(BOCAS)]) {
       const w = peso[m] = (peso[m] || 0) + ((boca === m ? 1 : 0) - (peso[m] || 0)) * k;
       put(F[m], { opacity: w < .02 ? 0 : w.toFixed(3) });
     }
-    for (const e of ['corazones', 'zeta', 'notas', 'vena']) {
+    for (const e of ['corazones', 'zeta', 'notas', 'lagrimas', 'vena']) {
       pieza(e, o.extra === e, 0, 0);
       if (peso[e] > .02) [...F[e].children].forEach((g, i) => {
         const f = calmado ? 0 : Math.sin(t / 260 + i * 2), n = e === 'vena' ? 1 + f * .12 : 1;
@@ -290,10 +319,12 @@ function crearCara(svg) {
   };
 }
 
+const azar = a => a[Math.floor(Math.random() * a.length)];
 const pintarCara = crearCara($('cara'));
-let exp = 'NEUTRAL', expDesde = 0, ultimoToque = performance.now(), parpadeo = 2500, mirarHasta = 0, saccada = 1500;
+let exp = 'NEUTRAL', rostro = 'Tranquilo', expDesde = 0, ultimoToque = performance.now(), parpadeo = 2500, mirarHasta = 0, saccada = 1500;
 const mirada = { x: 0, y: 0, tx: 0, ty: 0 };
-function expresion(e) { exp = e; expDesde = performance.now(); }
+// grupo de emoción; sin cara concreta se elige una al azar, para que no se repita siempre
+function expresion(e, cara) { exp = e; rostro = cara || azar(GRUPOS[e]); expDesde = performance.now(); }
 function mirarA(px, py) {
   const r = $('cara').getBoundingClientRect(), dx = px - r.left - r.width / 2, dy = py - r.top - r.height / 2, d = Math.hypot(dx, dy) || 1;
   const k = Math.min(1, d / 200);
@@ -323,7 +354,7 @@ function cuadro(t) {
     else if (exp === 'SORPRENDIDO' && e < 500) y = -Math.sin(e / 500 * Math.PI) * 10;
     else if (exp === 'BAILA') { x = Math.sin(e / 190) * 11; giro = Math.sin(e / 190) * 7; y = -Math.abs(Math.cos(e / 190)) * 6; }
   }
-  pintarCara(exp, t, k, abierto, mirada.x, mirada.y, `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${giro.toFixed(2)} 160 80)`, t < hablaHasta);
+  pintarCara(rostro, t, k, abierto, mirada.x, mirada.y, `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${giro.toFixed(2)} 160 80)`, t < hablaHasta);
   if (bucle && !terminado) bucle(Math.min(.25, dtReal));
   requestAnimationFrame(cuadro);
 }
@@ -339,18 +370,25 @@ const EMOCIONES = [
   ['SORPRENDIDO', 'Sorprendido', '#ff6e00', [[523,60],[1047,60],[1760,220]]],
   ['BAILA', 'A bailar', '', [[523,180],[659,180],[784,180],[659,180],[880,180],[784,360],[587,180],[698,180],[880,180],[698,180],[1047,180],[1047,360]]]
 ];
-let volver = 0, emoActual = -1;
-$('emociones').innerHTML = EMOCIONES.map(e => `<button aria-pressed="false"><svg viewBox="-20 -8 360 160" aria-hidden="true"></svg>${e[1]}</button>`).join('');
-[...$('emociones').children].forEach((b, i) => {
-  const curioso = EMOCIONES[i][0] === 'CURIOSO';
-  crearCara(b.firstChild)(EMOCIONES[i][0], 0, 1, 1, curioso ? 11 : 0, 0, '');
-  b.onclick = () => emocion(i);
-});
-const marcar = i => [...$('emociones').children].forEach((b, j) => b.setAttribute('aria-pressed', i === j));
-function pararEmocion() { clearTimeout(volver); marcar(-1); }
-function emocion(i) {
-  pararEmocion(); emoActual = i; marcar(i);
-  expresion(EMOCIONES[i][0]); enviar('emo ' + i);
+let volver = 0, todas = false;
+const EMO_DE = { NEUTRAL: 3, CONCENTRADO: 3, TRISTE: 4 };          // grupos que comparten luz y sonido con otro
+const emoDe = g => EMO_DE[g] ?? EMOCIONES.findIndex(e => e[0] === g);
+function pintarEmociones() {                                       // se dibujan quietas y sólo con las piezas que usan
+  const lista = todas ? CATALOGO : EMOCIONES.map(e => CATALOGO.find(c => c[1] === e[0]));
+  $('emociones').innerHTML = lista.map(c => `<button aria-pressed="false"><svg viewBox="-20 -8 360 160" aria-hidden="true"></svg>${c[0]}</button>`).join('');
+  [...$('emociones').children].forEach((b, i) => {
+    const [nombre, grupo] = lista[i], svg = b.firstChild;
+    crearCara(svg)(nombre, 0, 1, 1, CARAS[nombre].pupila === 1 ? 9 : 0, 0, ''); svg.querySelectorAll('[opacity="0"]').forEach(e => e.remove());
+    b.dataset.cara = nombre; b.onclick = () => emocion(emoDe(grupo), nombre);
+  });
+  $('btnTodas').textContent = todas ? 'Ver menos' : `Ver las ${CATALOGO.length}`; $('btnTodas').setAttribute('aria-expanded', todas);
+}
+const marcar = n => [...$('emociones').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.cara === n));
+function pararEmocion() { clearTimeout(volver); marcar(''); }
+function emocion(i, cara) {                                        // i: luz y sonido en el ESP32
+  const c = cara || GRUPOS[EMOCIONES[i][0]][0];
+  pararEmocion(); marcar(c);
+  expresion(CATALOGO.find(x => x[0] === c)[1], c); enviar('emo ' + i);
   volver = setTimeout(() => { pararEmocion(); expresion('NEUTRAL'); enviar('menu'); ultimoToque = performance.now(); }, i === 7 ? 5000 : 3000);
 }
 $('cara').addEventListener('pointerdown', () => { if (juego === 'MENU' && despierto) emocion(2); });   // una caricia
@@ -359,11 +397,12 @@ addEventListener('pointerdown', e => { ultimoToque = performance.now(); if (exp 
 // ============ MEMORIA (récords, nombre y voz; sólo en este dispositivo) ============
 const DIF = ['Fácil', 'Normal', 'Difícil'];
 const INFO = {
-  LABERINTO: { nombre: 'Pulso táctil', guia: 'Lleva el dedo del círculo verde a la meta. Junta estrellas y no toques los bordes ni las bolas rojas.' },
-  SIMON:     { nombre: 'Simón dice',   guia: 'Mira la secuencia de colores y repítela. Si la barra se acaba, pierdes una vida.' },
-  REFLEJOS:  { nombre: 'Reflejos',     guia: 'Toca los rayos, evita las bombas y encadena aciertos para multiplicar puntos.' }
+  LABERINTO: { nombre: 'Pulso táctil', guia: 'Lleve el dedo del círculo verde a la meta. Recoja estrellas y evite los bordes y las bolas rojas.' },
+  SIMON:     { nombre: 'Simón dice',   guia: 'Observe la secuencia de colores y repítala. Si la barra se agota, perderá una vida.' },
+  REFLEJOS:  { nombre: 'Reflejos',     guia: 'Toque los rayos, evite las bombas y encadene aciertos para multiplicar puntos.' },
+  PONG:      { nombre: 'Ping-pong',    guia: 'Deslice el dedo arriba y abajo para mover la paleta azul. Supere la mía. El botón físico carga un golpe turbo.' }
 };
-const memoria = { nombre: '', voz: true, juegos: {} };
+const memoria = { nombre: '', voz: true, vozId: '', juegos: {} };
 try { Object.assign(memoria, JSON.parse(localStorage.getItem('eilik') || '{}')); } catch (_) {}
 for (const j in INFO) memoria.juegos[j] = Object.assign({ jugadas: 0, record: [0, 0, 0], nivel: 0, derrotas: 0 }, memoria.juegos[j]);
 const guardar = () => { try { localStorage.setItem('eilik', JSON.stringify(memoria)); } catch (_) {} };
@@ -376,16 +415,30 @@ function pintarRecords() {
 
 // ============ ASISTENTE: habla, pregunta y entiende órdenes escritas o dictadas ============
 let despierto = false, hablaHasta = 0, opciones = [], pendiente = null, ultimo = null, difElegida = null;
-const azar = a => a[Math.floor(Math.random() * a.length)];
+
+// Voz de mayordomo: masculina, grave y pausada, elegida entre las que tenga instaladas el aparato.
+const VARONIL = /jorge|juan|diego|carlos|pablo|ra[uú]l|enrique|andr[eé]s|[aá]lvaro|gonzalo|eddy|reed|rocko|grandpa|abuelo|\bmale|hombre/i;
+function vocesES() {
+  let v = []; try { v = speechSynthesis.getVoices().filter(x => /^es/i.test(x.lang)); } catch (_) {}
+  const nota = x => (VARONIL.test(x.name) ? 4 : 0) + (/premium|enhanced|mejorada|natural/i.test(x.name) ? 2 : 0) + (/^es[-_](MX|US|419)/i.test(x.lang) ? 1 : 0);
+  return v.sort((a, b) => nota(b) - nota(a));
+}
+const vozElegida = () => { const v = vocesES(); return v.find(x => x.voiceURI === memoria.vozId) || v[0]; };
+function otraVoz() {
+  const v = vocesES();
+  if (v.length < 2) return decir('Este aparato no tiene más voces en español. Puede descargar otras en los ajustes de accesibilidad.');
+  const n = v[(v.indexOf(vozElegida()) + 1) % v.length]; memoria.vozId = n.voiceURI; memoria.voz = true; guardar(); pintarVoz();
+  decir(`Ahora uso la voz ${n.name.replace(/\s*\(.*|Microsoft |Google /g, '')}. ¿Le parece bien?`);
+}
 
 function hablar(texto) {
   if (!memoria.voz || !despierto) return;
   const ms = 500 + texto.length * 68;
   hablaHasta = performance.now() + ms; enviar('hablar ' + Math.min(15000, ms));
   try {
-    const sint = window.speechSynthesis, f = new SpeechSynthesisUtterance(texto), voces = sint.getVoices();
-    f.lang = 'es-MX'; f.rate = 1.05; f.pitch = 1.15;
-    f.voice = voces.find(v => /^es[-_](MX|US|419)/i.test(v.lang)) || voces.find(v => /^es/i.test(v.lang)) || null;
+    const sint = window.speechSynthesis, f = new SpeechSynthesisUtterance(texto), v = vozElegida();
+    f.lang = v ? v.lang : 'es-MX'; f.voice = v || null; f.rate = .97;
+    f.pitch = v && VARONIL.test(v.name) ? .85 : .6;               // si sólo hay voz aguda, se baja más
     f.onend = () => { hablaHasta = 0; enviar('hablar 0'); };
     sint.cancel(); sint.speak(f);
   } catch (_) {}
@@ -409,9 +462,9 @@ function recomendado() {                         // el menos jugado, para que pr
 }
 function saludar() {
   const h = new Date().getHours(), hola = h < 5 ? 'Buenas noches' : h < 12 ? 'Buenos días' : h < 20 ? 'Buenas tardes' : 'Buenas noches';
-  preguntarJuego(hola + (memoria.nombre ? ', ' + memoria.nombre : '') + '. Soy Eilik. ¿Qué quieres jugar?', 'FELIZ');
+  preguntarJuego(hola + (memoria.nombre ? ', ' + memoria.nombre : '') + '. Jarvis, a su servicio. ¿Qué desea jugar?', 'FELIZ');
 }
-function preguntarJuego(texto = '¿Qué quieres jugar?', cara = 'CURIOSO') {
+function preguntarJuego(texto = '¿Qué desea jugar?', cara = 'CURIOSO') {
   pendiente = null; difElegida = null; marcarJuego(null);
   const r = recomendado(), resto = Object.keys(INFO).filter(j => j !== r);
   decir(texto, [r, ...resto].map(j => [INFO[j].nombre, () => elegir(j)]).concat([['Sorpréndeme', sorpresa]]), cara);
@@ -422,7 +475,7 @@ function elegir(j, d) {
   if (juego !== 'MENU') abrir('MENU', 0, true);
   pendiente = j; marcarJuego(j);
   const n = memoria.juegos[j].nivel, orden = [n, ...[0, 1, 2].filter(i => i !== n)];
-  decir(`${INFO[j].nombre}. ¿Qué dificultad? Te sugiero ${DIF[n].toLowerCase()}.`,
+  decir(`${INFO[j].nombre}, excelente elección. ¿Qué dificultad? Le sugiero ${DIF[n].toLowerCase()}.`,
     orden.map(i => [DIF[i], () => abrir(j, i)]).concat([['¿Cómo se juega?', () => { decir(INFO[j].guia); }]]), 'CURIOSO');
   $('jarvis').scrollIntoView({ block: 'nearest' });
 }
@@ -436,37 +489,40 @@ function entender(texto) {
   const t = texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!t) return;
   const di = (x, cara) => decir(x, null, cara), hay = r => r.test(t);
-  const j = hay(/simon|memoria|color|secuencia/) ? 'SIMON' : hay(/reflejo|rapid|rayo|bomba|velocidad/) ? 'REFLEJOS' : hay(/pulso|laberinto|pista|camino|precision/) ? 'LABERINTO' : null;
+  const j = hay(/simon|memoria|color|secuencia/) ? 'SIMON' : hay(/reflejo|rapid|rayo|bomba|velocidad/) ? 'REFLEJOS' : hay(/pulso|laberinto|pista|camino|precision/) ? 'LABERINTO' : hay(/ping|pong|tenis|paleta|pelota|contra ti/) ? 'PONG' : null;
   const d = hay(/dificil|expert|imposible|\bdur[oa]\b/) ? 2 : hay(/normal|medi[oa]\b|intermedi/) ? 1 : hay(/facil|sencill|tranquil/) ? 0 : null;
   const nombre = texto.match(/(?:me llamo|mi nombre es|ll[aá]mame)\s+([\p{L}]{1,20})/iu);
-  if (nombre) { memoria.nombre = nombre[1][0].toUpperCase() + nombre[1].slice(1); guardar(); return preguntarJuego(`Mucho gusto, ${memoria.nombre}. ¿Qué quieres jugar?`, 'FELIZ'); }
+  if (nombre) { memoria.nombre = nombre[1][0].toUpperCase() + nombre[1].slice(1); guardar(); return preguntarJuego(`Un placer, ${memoria.nombre}. ¿Qué desea jugar?`, 'FELIZ'); }
+  if (hay(/(cambia|otra|distinta).*voz/)) return otraVoz();
   if (hay(/silencio|callate|sin voz|no hables/)) return cambiarVoz(false);
   if (hay(/con voz|activa la voz|habla\b/)) return cambiarVoz(true);
-  if (hay(/como se juega|reglas|instrucciones|como funciona/)) return j || pendiente ? di(INFO[j || pendiente].guia) : di('Dime de qué juego: Pulso táctil, Simón dice o Reflejos.');
+  if (hay(/como se juega|reglas|instrucciones|como funciona/)) return j || pendiente ? di(INFO[j || pendiente].guia) : di('Dígame de qué juego: Pulso táctil, Simón dice, Reflejos o Ping-pong.');
   if (hay(/record|marca|puntuacion/)) {
     const l = Object.keys(INFO).filter(k => !j || k === j).map(k => INFO[k].nombre + ': ' + (Math.max(...memoria.juegos[k].record) || 'sin récord'));
-    return di('Tus récords. ' + l.join('. ') + '.');
+    return di('Sus récords. ' + l.join('. ') + '.');
   }
-  if (hay(/^no\b/)) return preguntarJuego('Sin problema. ¿Qué prefieres jugar?');
+  if (hay(/^no\b/)) return preguntarJuego('Como guste. ¿Qué prefiere jugar?');
   if (j) return elegir(j, d);
-  if (d !== null) { if (pendiente) return abrir(pendiente, d); preguntarJuego(`Vale, en ${DIF[d].toLowerCase()}. ¿Qué juego?`); difElegida = d; return; }
+  if (d !== null) { if (pendiente) return abrir(pendiente, d); preguntarJuego(`Entendido, en ${DIF[d].toLowerCase()}. ¿Qué juego?`); difElegida = d; return; }
   if (hay(/otra vez|de nuevo|repit|repet|revancha/)) return ultimo ? abrir(...ultimo) : preguntarJuego();
+  const c = CATALOGO.find(x => t.includes(x[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')));
+  if (c && (c[1] === 'TRISTE' || hay(/cara|expresion|ponte/) || !EMO_CLAVES.some(r => r.test(t)))) { emocion(emoDe(c[1]), c[0]); return decir(`Expresión: ${c[0].toLowerCase()}.`); }
   const e = EMO_CLAVES.findIndex(r => r.test(t));
-  if (e >= 0) { emocion(e); return decir(['¡Me siento genial!', '¡Qué emoción!', 'Yo también te quiero.', 'Mmm, ¿qué será eso?', 'Buenas noches…', '¡Grrr!', '¡Oh!', '¡A bailar!'][e]); }
+  if (e >= 0) { emocion(e); return decir(['Todos mis sistemas están de excelente humor.', '¡Esto es extraordinario!', 'El aprecio es mutuo.', 'Interesante. Estoy analizándolo.', 'Entrando en modo reposo.', 'Permítame expresar mi desacuerdo.', 'Eso no estaba en mis cálculos.', 'Activando el protocolo de baile.'][e]); }
   if (hay(/sorprende|cualquier|elige tu|da igual|recomiend/)) return sorpresa();
   if (hay(/chiste|gracios|reir/)) return di(azar(CHISTES), 'EMOCIONADO');
   if (hay(/hora/)) return di('Son las ' + new Date().toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' }) + '.');
-  if (hay(/gracias/)) return di('¡De nada! ¿Jugamos?', 'CARINOSO');
-  if (hay(/ayuda|que puedes|que sabes/)) return di('Dime un juego y una dificultad, como «Simón difícil». También: «sorpréndeme», «mis récords», «cuéntame un chiste», «baila» o «me llamo Ana».');
-  if (hay(/hola|buenas|buenos|hey/)) return saludar();
+  if (hay(/gracias/)) return di('Siempre es un placer. ¿Jugamos?', 'CARINOSO');
+  if (hay(/ayuda|que puedes|que sabes/)) return di('Dígame un juego y una dificultad, como «Simón difícil». También: «sorpréndeme», «mis récords», «un chiste», «cara de mareado», «cambia de voz» o «me llamo Ana».');
+  if (hay(/hola|buenas|buenos|hey|jarvis/)) return saludar();
   if (hay(/^(si|dale|va|ok|vale|claro|jugar|juguemos|empieza)\b|quiero jugar/) && opciones.length) return pendiente || !hay(/jugar|juguemos/) ? opciones[0][1]() : preguntarJuego();
-  di('No te entendí. Prueba con «Reflejos fácil», «sorpréndeme» o «ayuda».', 'SORPRENDIDO');
+  di('Me temo que no le he entendido. Pruebe con «Reflejos fácil», «sorpréndeme» o «ayuda».', 'SORPRENDIDO');
 }
 function pintarVoz() { $('btnVoz').textContent = 'Voz: ' + (memoria.voz ? 'sí' : 'no'); $('btnVoz').setAttribute('aria-pressed', memoria.voz); }
 function cambiarVoz(v) {
   if (!v) { callar(); enviar('hablar 0'); }
   memoria.voz = v; guardar(); pintarVoz();
-  if (juego === 'MENU') decir(v ? 'Aquí estoy de nuevo.' : 'Vale, me quedo en silencio.');
+  if (juego === 'MENU') decir(v ? 'De nuevo en línea.' : 'Guardaré silencio.');
 }
 // El navegador sólo deja hablar tras un toque: el primero despierta al robot.
 function despertar() { despierto = true; pararEmocion(); expresion('NEUTRAL'); }
@@ -493,7 +549,7 @@ function abrir(nombre, d = 0, callado = false) {
   ultimo = [nombre, d]; difElegida = null;
   const m = memoria.juegos[nombre]; m.jugadas++; guardar();
   enviar('inicio'); barra(0);
-  hablar(m.jugadas === 1 ? INFO[nombre].guia : azar(['¡Vamos!', '¡Tú puedes!', '¡A jugar!']) + ' ' + DIF[d] + '.');
+  hablar(m.jugadas === 1 ? INFO[nombre].guia : azar(['Iniciando.', 'Todo listo.', 'Sistemas preparados.']) + ' Nivel ' + DIF[d].toLowerCase() + '.');
   JUEGOS[nombre]();
 }
 function terminar(gana, texto) {
@@ -509,7 +565,7 @@ function terminar(gana, texto) {
   const otra = ['Otra vez', () => abrir(j, d)], cambia = [`Probar en ${DIF[m.nivel].toLowerCase()}`, () => abrir(j, m.nivel)];
   const ops = m.nivel !== d ? [cambia, otra] : [otra];
   $('jarvis').hidden = false;
-  decir(`${gana ? azar(['¡Ganaste!', '¡Increíble!', '¡Bien hecho!']) : azar(['Casi lo logras.', 'Buen intento.'])} ${puntos} puntos${nuevo && puntos ? ', ¡nuevo récord!' : '.'} ` +
+  decir(`${gana ? azar(['Victoria impecable.', 'Impresionante.', 'Magnífico trabajo.']) : azar(['Ha estado cerca.', 'Un esfuerzo admirable.'])} ${puntos} puntos${nuevo && puntos ? ', ¡nuevo récord!' : '.'} ` +
     (m.nivel > d ? `¿Subimos a ${DIF[m.nivel].toLowerCase()}?` : m.nivel < d ? `¿Probamos en ${DIF[m.nivel].toLowerCase()}?` : '¿Jugamos otra?'),
     ops.concat([['Otro juego', () => abrir('MENU')]]));
 }
@@ -518,7 +574,7 @@ function restarVida(seguir) {
   if (!vidas) return terminar(false, 'Te quedaste sin vidas');
   expresion(vidas > 1 ? 'SORPRENDIDO' : 'ENOJADO'); enviar('error ' + vidas);
   mensaje('¡Cuidado! Te queda' + (vidas > 1 ? 'n ' + vidas + ' vidas' : ' 1 vida'));
-  hablar(vidas > 1 ? '¡Cuidado!' : '¡Última vida!');
+  hablar(vidas > 1 ? 'Con cuidado.' : 'Le queda una vida.');
   luego(() => { expresion('CONCENTRADO'); seguir(); }, 950);
 }
 function botonFisico() {
@@ -526,6 +582,7 @@ function botonFisico() {
   if (!despierto) { despertar(); return saludar(); }
   if (juego === 'MENU' || terminado) { if (opciones.length) opciones[0][1](); }   // acepta la opción recomendada
   else if (juego === 'REFLEJOS') superbomba();
+  else if (juego === 'PONG') cargarTurbo();
   else abrir(juego, dif);
 }
 
@@ -611,7 +668,7 @@ JUEGOS.LABERINTO = () => {
     dibujar();
   };
 };
-const aLienzo = e => { const r = lienzo.getBoundingClientRect(); return [(e.clientX - r.left) * 640 / r.width, (e.clientY - r.top) * 300 / r.height]; };
+const aLienzo = (e, c = lienzo) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * 640 / r.width, (e.clientY - r.top) * 300 / r.height]; };
 
 lienzo.addEventListener('pointerdown', e => {
   e.preventDefault();
@@ -728,7 +785,7 @@ function cicloRef(dt) {
     [...vivas].forEach(quitar);
     return terminar(puntos >= n.meta, puntos >= n.meta ? '¡Meta conseguida!' : `Tiempo agotado: ${puntos} de ${n.meta}`);
   }
-  if (Math.ceil(tiempo) !== antes) { textoRef(); if (antes === 11) hablar('¡Diez segundos!'); }
+  if (Math.ceil(tiempo) !== antes) { textoRef(); if (antes === 11) hablar('Diez segundos.'); }
   if (proxima <= 0 && vivas.length < n.max) {
     const libres = [...$('celdas').children].map((_, i) => i).filter(i => i !== ultimaCelda && !vivas.some(a => a.i === i));
     const r = Math.random(), tipo = r < n.bomba ? 'bomba' : r < n.bomba + .07 ? 'estrella' : r < n.bomba + .12 ? 'reloj' : 'objetivo';
@@ -755,8 +812,94 @@ function superbomba() {                          // recoge todo lo bueno y elimi
   cargas--; [...vivas].forEach(a => a.tipo === 'bomba' ? quitar(a) : atrapar(a)); puntos += 2; enviar('nota 1400 180'); textoRef();
 }
 
+// ============ 4. PING-PONG CONTRA EL ROBOT ============
+// goles para ganar | vel: velocidad de saque | tope: máxima | tuya, mia: alto de cada paleta
+// robot: rapidez de mi paleta | error: cuánto fallo al calcular (px) | turbos por partido
+const NIVEL_PONG = [
+  { goles: 3, vel: 250, tope: 430, tuya: 96, mia: 58, robot: 130, error: 56, turbos: 3 },
+  { goles: 4, vel: 330, tope: 560, tuya: 78, mia: 64, robot: 200, error: 54, turbos: 2 },
+  { goles: 5, vel: 410, tope: 680, tuya: 70, mia: 70, robot: 270, error: 52, turbos: 1 }
+];
+const mesa = $('mesa'), mtx = mesa.getContext('2d'), X_TU = 26, X_ROBOT = 614, R = 9;
+let pelota = null, tuY = 150, tuObjetivo = 150, robotY = 150, robotError = 0, goles = 0, turbos = 0, turboListo = false, estela = [];
+const textoPong = t => mensaje(`${goles} de ${NIVEL_PONG[dif].goles} goles · ${puntos} puntos · ${turbos} turbo${turbos === 1 ? '' : 's'}${t ? '. ' + t : ''}`);
+function medirMesa() {
+  const e = Math.min(3, devicePixelRatio || 1) * (mesa.clientWidth || 640) / 640;
+  mesa.width = Math.round(640 * e); mesa.height = Math.round(300 * e); mtx.setTransform(e, 0, 0, e, 0, 0);
+}
+function dibujarMesa() {
+  const n = NIVEL_PONG[dif], c = mtx; c.clearRect(0, 0, 640, 300);
+  c.setLineDash([4, 14]); linea(c, [[320, 8], [320, 292]], '#26364f', 4); c.setLineDash([]);
+  c.fillStyle = '#26364f'; c.font = '800 90px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(goles, 220, 154); c.fillText(3 - vidas, 420, 154);
+  linea(c, [[X_TU, tuY - n.tuya / 2 + 6], [X_TU, tuY + n.tuya / 2 - 6]], turboListo ? '#fb923c' : '#38e8ff', 12);
+  linea(c, [[X_ROBOT, robotY - n.mia / 2 + 6], [X_ROBOT, robotY + n.mia / 2 - 6]], '#fb7185', 12);
+  estela.forEach(([x, y], i) => { c.fillStyle = `rgba(56,232,255,${.05 * i})`; c.beginPath(); c.arc(x, y, R * i / estela.length, 0, 7); c.fill(); });
+  if (pelota) { c.fillStyle = pelota.turbo ? '#fb923c' : '#facc15'; c.beginPath(); c.arc(pelota.x, pelota.y, R, 0, 7); c.fill(); }
+}
+function sacar(lado) {                           // lado -1: hacia ti, 1: hacia el robot
+  const v = NIVEL_PONG[dif].vel, a = Math.random() * .8 - .4;
+  pelota = { x: 320, y: 60 + Math.random() * 180, vx: lado * v * Math.cos(a), vy: v * Math.sin(a), v, turbo: false };
+  estela = []; apuntar(); expresion('CONCENTRADO'); textoPong();
+}
+const apuntar = () => { robotError = (Math.random() * 2 - 1) * NIVEL_PONG[dif].error; };
+function rebotar(lado, y, alto) {                // cuanto más al borde golpea, más se inclina
+  const n = NIVEL_PONG[dif], p = pelota, a = Math.max(-1, Math.min(1, (p.y - y) / (alto / 2))) * .95;
+  p.v = Math.min(n.tope, p.v * 1.06); p.turbo = false;
+  let v = p.v;
+  if (lado > 0 && turboListo) { turboListo = false; p.turbo = true; v = Math.max(n.vel * 1.9, p.v * 1.5); }
+  p.vx = lado * v * Math.cos(a); p.vy = v * Math.sin(a);
+}
+function cargarTurbo() {
+  if (!turbos || turboListo) return;
+  turbos--; turboListo = true; enviar('nota 1400 120'); textoPong('¡Turbo listo!');
+}
+function gol() {
+  goles++; puntos += 100; pelota = null; estela = []; enviar('nota 1320 200');
+  if (goles >= NIVEL_PONG[dif].goles) return terminar(true, '¡Me ganaste el partido!');
+  expresion(goles % 2 ? 'SORPRENDIDO' : 'ENOJADO'); textoPong('¡Gol!');
+  hablar(azar(['Buen tiro.', 'Admirable.', 'No lo vi venir.', 'Recalculando.']));
+  luego(() => sacar(1), 1200);
+}
+function cicloPong(dt) {
+  const n = NIVEL_PONG[dif], hacia = (y, obj, max) => y + Math.max(-max, Math.min(max, obj - y));
+  const cabe = (y, alto) => Math.max(alto / 2, Math.min(300 - alto / 2, y));
+  dt = Math.min(dt, .1);
+  for (let queda = dt; queda > 0; queda -= .004) {      // pasos cortos: la pelota nunca atraviesa una paleta
+    const h = Math.min(.004, queda), p = pelota;
+    tuY = cabe(hacia(tuY, tuObjetivo, 1500 * h), n.tuya);
+    robotY = cabe(hacia(robotY, p && p.vx > 0 ? p.y + robotError : 150, n.robot * (p && p.vx > 0 ? 1 : .5) * h), n.mia);
+    if (!p) continue;
+    p.x += p.vx * h; p.y += p.vy * h;
+    if (p.y < R && p.vy < 0 || p.y > 300 - R && p.vy > 0) { p.vy = -p.vy; enviar('nota 440 30'); }
+    if (p.vx < 0 && p.x <= X_TU + 6 + R && p.x > X_TU - 6 && Math.abs(p.y - tuY) <= n.tuya / 2 + R) {
+      rebotar(1, tuY, n.tuya); apuntar(); puntos += 10; enviar(p.turbo ? 'nota 1760 120' : 'nota 880 50'); textoPong();
+    } else if (p.vx > 0 && p.x >= X_ROBOT - 6 - R && p.x < X_ROBOT + 6 && Math.abs(p.y - robotY) <= n.mia / 2 + R) {
+      rebotar(-1, robotY, n.mia); enviar('nota 660 50');
+    } else if (p.x > 640 + R) { gol(); break; }
+    else if (p.x < -R) { pelota = null; estela = []; restarVida(() => sacar(-1)); break; }
+  }
+  if (pelota) {
+    estela.push([pelota.x, pelota.y]); if (estela.length > 9) estela.shift();
+    const r = mesa.getBoundingClientRect(); mirarA(r.left + pelota.x * r.width / 640, r.top + pelota.y * r.height / 300);
+  }
+  dibujarMesa();
+}
+JUEGOS.PONG = () => {
+  const n = NIVEL_PONG[dif];
+  goles = 0; turbos = n.turbos; turboListo = false; pelota = null; estela = []; tuY = tuObjetivo = robotY = 150;
+  medirMesa(); bucle = cicloPong; textoPong('Prepárate'); luego(() => sacar(-1), 1600);
+};
+for (const ev of ['pointerdown', 'pointermove']) mesa.addEventListener(ev, e => {
+  e.preventDefault(); if (ev === 'pointerdown') try { mesa.setPointerCapture(e.pointerId); } catch (_) {}
+  tuObjetivo = aLienzo(e, mesa)[1];
+});
+addEventListener('resize', () => { if (juego === 'PONG') { medirMesa(); dibujarMesa(); } });
+
 // ============ ENTRADAS ============
 $('btnMenu').onclick = () => abrir('MENU');
+$('btnTodas').onclick = () => { todas = !todas; pintarEmociones(); };
+$('btnOtraVoz').onclick = otraVoz;
 $('btnVoz').onclick = () => cambiarVoz(!memoria.voz);
 $('hablar').onsubmit = e => { e.preventDefault(); const t = $('orden').value; $('orden').value = ''; $('orden').blur(); ultimoToque = performance.now(); entender(t); };
 document.querySelectorAll('[data-juego]').forEach(b => b.onclick = () => elegir(b.dataset.juego));
@@ -773,8 +916,8 @@ $('boton').onclick = botonFisico;
 if (demo) addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat && !e.target.closest('button,input')) { e.preventDefault(); botonFisico(); } });
 
 pintarVidas(); requestAnimationFrame(cuadro);
-pintarRecords(); pintarVoz(); expresion('DORMIDO');
-decir('Zzz… Tócame para despertarme', [['Despertar', saludar]], null, false);
+pintarRecords(); pintarVoz(); pintarEmociones(); expresion('DORMIDO');
+decir('Zzz… Toque la pantalla para despertarme', [['Despertar', saludar]], null, false);
 if (demo) enviar('menu'); else conectar();
 }
 </script>
